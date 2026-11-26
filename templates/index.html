@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aaradhya Setu | Admin Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='frontend-additions.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>Aaradhya Setu</h2>
+            <p>Admin Panel</p>
+        </div>
+
+        <nav>
+            <a class="active" href="#dashboard">Dashboard</a>
+            <a href="#bookings">Bookings</a>
+            <a href="#notifications">Notifications</a>
+        </nav>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+
+        <header class="page-header">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Manage puja bookings and devotee updates.</p>
+            </div>
+        </header>
+
+        <!-- Dashboard Statistics -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <span>Total Bookings</span>
+                <strong id="total">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Confirmed</span>
+                <strong id="confirmed">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Completed</span>
+                <strong id="completed">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Videos Available</span>
+                <strong id="videos">0</strong>
+            </article>
+
+        </section>
+
+        <!-- Booking Management -->
+        <section class="panel" id="bookings">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Booking Management</h2>
+                    <p>Create, search, sort and manage bookings.</p>
+                </div>
+
+                <div class="toolbar-actions">
+                    <button type="button" id="refreshBtn" class="secondary-btn">
+                        Refresh
+                    </button>
+
+                    <a class="secondary-btn" href="/api/bookings/export">
+                        Export CSV
+                    </a>
+                </div>
+            </div>
+
+            <!-- Add Booking Form -->
+            <form id="bookingForm" class="booking-form">
+
+                <div class="form-field">
+                    <label for="newDevotee">Devotee Name</label>
+                    <input
+                        id="newDevotee"
+                        type="text"
+                        placeholder="Enter devotee name"
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="newPuja">Puja Name</label>
+                    <input
+                        id="newPuja"
+                        type="text"
+                        placeholder="Enter puja name"
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="newBookingDate">Booking Date</label>
+                    <input
+                        id="newBookingDate"
+                        type="date"
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="newAmount">Amount (₹)</label>
+                    <input
+                        id="newAmount"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="0.00"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-btn" id="createBookingBtn">
+                    Add Booking
+                </button>
+
+            </form>
+
+            <!-- Search, Filter and Sort -->
+            <div class="table-controls">
+
+                <input
+                    id="search"
+                    type="search"
+                    placeholder="Search by ID, devotee or puja..."
+                >
+
+                <select id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option>Booking Confirmed</option>
+                    <option>Puja Started</option>
+                    <option>Puja Completed</option>
+                    <option>Video Available</option>
+                </select>
+
+                <select id="bookingSort" aria-label="Sort bookings">
+                    <option value="id-desc">Newest Booking ID</option>
+                    <option value="id-asc">Oldest Booking ID</option>
+                    <option value="devotee-asc">Devotee A–Z</option>
+                    <option value="date-desc">Booking Date: Newest</option>
+                    <option value="date-asc">Booking Date: Oldest</option>
+                    <option value="amount-desc">Amount: High to Low</option>
+                    <option value="amount-asc">Amount: Low to High</option>
+                    <option value="status-asc">Status A–Z</option>
+                </select>
+
+            </div>
+
+            <!-- Booking Table -->
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Devotee</th>
+                            <th>Puja Name</th>
+                            <th>Booking Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="bookingTable">
+                        <tr>
+                            <td colspan="8">Loading bookings...</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Notification History -->
+        <section class="panel" id="notifications">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Notification History</h2>
+                    <p>Updates generated when a booking status changes.</p>
+                </div>
+            </div>
+
+            <div id="notificationList" class="notification-list">
+                <p>Loading notifications...</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Booking Details Modal -->
+    <div class="modal" id="bookingModal" aria-hidden="true">
+
+        <div class="modal-content">
+
+            <button
+                type="button"
+                class="modal-close"
+                id="closeModal"
+                aria-label="Close"
+            >
+                &times;
+            </button>
+
+            <h2>Booking Details</h2>
+
+            <div id="bookingDetails"></div>
+
+            <h3>Booking Workflow</h3>
+
+            <div id="workflowTracker"></div>
+
+        </div>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
